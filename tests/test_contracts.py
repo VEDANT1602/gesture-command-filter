@@ -29,6 +29,13 @@ def frames(ratios):
     return out
 
 class GestureContracts(unittest.TestCase):
+    def test_frame_iterators_match_recorded_sequences(self):
+        frames = core.generate()["episodes"][1]["frames"]
+        for detector in (core.raw_edges, core.filtered):
+            events = detector(frames)
+            self.assertTrue(events)
+            self.assertEqual(events, detector(iter(frames)))
+
     def test_held_gesture_produces_one_delayed_command(self):
         events=core.filtered(frames([.1]*30))
         self.assertEqual(1,len(events));self.assertGreaterEqual(events[0],.12)

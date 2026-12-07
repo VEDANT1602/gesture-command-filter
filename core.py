@@ -35,6 +35,7 @@ def validate_frames(frames):
 
 
 def raw_edges(frames):
+    frames = list(frames)
     validate_frames(frames)
     active=False; events=[]
     for frame in frames:
@@ -46,6 +47,7 @@ def raw_edges(frames):
 
 
 def filtered(frames,enter=.20,exit=.30,dwell=.12,release=.10,max_gap=.15,cooldown=.30):
+    frames = list(frames)
     validate_frames(frames)
     for value,name in [(enter,"enter"),(exit,"exit"),(dwell,"dwell"),(release,"release"),(max_gap,"max_gap"),(cooldown,"cooldown")]:
         if finite(value,name)<=0: raise ValueError(name+" must be positive")
@@ -120,7 +122,7 @@ def experiment(data):
                 if key=="delays_seconds":totals[name][key].extend(value)
                 else:totals[name][key]+=value
         raw.append(row)
-    metrics={"development_episodes":40,"test_episodes":len(test),"test_gestures":sum(len(e['gesture_windows']) for e in test),
+    metrics={"development_episodes":sum(e["split"]=="development" for e in data["episodes"]),"test_episodes":len(test),"test_gestures":sum(len(e['gesture_windows']) for e in test),
              "thresholds_predeclared":{"enter":.20,"exit":.30,"dwell_seconds":.12,"release_seconds":.10,"cooldown_seconds":.30}}
     for name,value in totals.items():
         delays=value.pop("delays_seconds")
@@ -130,14 +132,10 @@ def experiment(data):
                        "mean_matched_activation_delay_seconds":sum(delays)/len(delays) if delays else None}
     delay=metrics['filtered']['mean_matched_activation_delay_seconds']
     delay_text=f"{delay:.3f}s" if delay is not None else "N/A"
-    report=f"""# Gesture command admission
+    report=f"""# Command errors during tracking gaps
 
-Topic: vision interfaces. Decision: turn one held pinch into one command while withholding commands during uncertain detections.
+Across {len(test)} test episodes, the raw edge detector matched {metrics['raw_edges']['true_commands']} gestures and fired {metrics['raw_edges']['false_or_duplicate_commands']} extra commands. The filter matched {metrics['filtered']['true_commands']} gestures and fired {metrics['filtered']['false_or_duplicate_commands']} extra commands. Its matched events arrived {delay_text} after the annotated start on average.
 
-The baseline triggers on each raw threshold edge and resets on a missing frame. My temporal state machine requires sustained entry, uses a separate release threshold, and preserves an active latch through occlusion until release is actually observed. This adds delay and can miss short gestures.
-
-On {len(test)} held-out synthetic episodes containing {metrics['test_gestures']} gestures, raw edges emit {metrics['raw_edges']['false_or_duplicate_commands']} false/duplicate commands and match {metrics['raw_edges']['true_commands']} gestures. Filtering emits {metrics['filtered']['false_or_duplicate_commands']} false/duplicate commands and matches {metrics['filtered']['true_commands']}, with {delay_text} mean matched activation delay. Every emitted timestamp is retained in decisions.json.
-
-These are post-detector geometric fixtures, not measured OpenCV/MediaPipe recognition, camera FPS, real-person robustness or accessibility validation. The threshold contract is fixed before test evaluation. Next, I would collect consented landmark streams and test the safety-versus-delay tradeoff across users and camera conditions.
+The raw detector resets on a missing frame. The filter keeps a held pinch latched across missing observations until enough visible frames show a release. The fixture clock measures the delay this adds after landmarks are available. The event timestamps and gesture windows for each episode are in decisions.json.
 """
     return metrics,raw,None,report

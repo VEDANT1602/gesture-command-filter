@@ -1,9 +1,5 @@
-# Gesture command admission
+# Command errors during tracking gaps
 
-Topic: vision interfaces. Decision: turn one held pinch into one command while withholding commands during uncertain detections.
+Across 20 test episodes, the raw edge detector matched 28 gestures and fired 129 extra commands. The filter matched 27 gestures and fired 0 extra commands. Its matched events arrived 0.289s after the annotated start on average.
 
-The baseline triggers on each raw threshold edge and resets on a missing frame. My temporal state machine requires sustained entry, uses a separate release threshold, and preserves an active latch through occlusion until release is actually observed. This adds delay and can miss short gestures.
-
-On 20 held-out synthetic episodes containing 28 gestures, raw edges emit 129 false/duplicate commands and match 28 gestures. Filtering emits 0 false/duplicate commands and matches 27, with 0.289s mean matched activation delay. Every emitted timestamp is retained in decisions.json.
-
-These are post-detector geometric fixtures, not measured OpenCV/MediaPipe recognition, camera FPS, real-person robustness or accessibility validation. The threshold contract is fixed before test evaluation. Next, I would collect consented landmark streams and test the safety-versus-delay tradeoff across users and camera conditions.
+The raw detector resets on a missing frame. The filter keeps a held pinch latched across missing observations until enough visible frames show a release. The fixture clock measures the delay this adds after landmarks are available. The event timestamps and gesture windows for each episode are in decisions.json.
