@@ -20,8 +20,12 @@ def pinch_ratio(frame):
         raise ValueError("21 two-dimensional landmarks required")
     points=[(finite(x,"landmark x"),finite(y,"landmark y")) for x,y in points]
     distance=lambda a,b:math.hypot(points[a][0]-points[b][0],points[a][1]-points[b][1])
-    palm=distance(0,9)
-    return distance(4,8)/palm if palm>1e-9 else None
+    # Subtracting two finite coordinates can overflow. An infinite palm
+    # distance would turn even a wide-open hand into a zero-ratio pinch.
+    palm = finite(distance(0, 9), "palm distance")
+    if palm <= 1e-9:
+        return None
+    return finite(distance(4, 8) / palm, "pinch ratio")
 
 
 def validate_frames(frames):

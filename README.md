@@ -22,3 +22,9 @@ python run.py --output runs/local
 ```
 
 [Data card](docs/data-card.md) · [Run manifest](results/manifest.json) · [Source and contribution notes](docs/provenance.md)
+
+### Offline checks
+
+The filter processes 100,000 landmark frames in short tracks with holds, releases and gaps, then checks exact command times.
+
+Run `python -B verify_workload.py` from the repository root.
