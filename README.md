@@ -1,6 +1,8 @@
 # Gesture Command Filter
 
-A pinch that lasts across five missing frames should trigger one action. Treating a low-confidence observation as a release makes the same held pinch fire again when tracking returns. The [occlusion test](tests/test_contracts.py#L43) feeds that exact sequence to both detectors.
+By [Vedant Thaker](https://github.com/VEDANT1602)
+
+A pinch that lasts across five missing frames should trigger one action. Treating a low-confidence observation as a release makes the same held pinch fire again when tracking returns. I gave both detectors the same [five-frame gap](tests/test_contracts.py#L43) and counted how often each fired.
 
 ![The two annotated gestures in episode 55 with observed pinch ratios and command timestamps for both detectors](docs/missed-gesture.png)
 
