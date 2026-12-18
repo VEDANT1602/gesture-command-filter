@@ -4,4 +4,4 @@ The conceptual starting point is **Hand Tracking using OpenCV**, entry 14 in [AI
 
 This experiment begins with generated landmark coordinates. Both command detectors use the same sequence of observations. Disagreements come from how each handles dwell time and tracking gaps.
 
-Vedant Thaker developed this portfolio project with AI implementation assistance. The [MIT license](../LICENSE) covers this repository’s code and generated fixtures. The linked reference retains its own terms.
+Vedant Thaker directed the gesture filter and supervised testing. He used AI tools to help write the code. The [MIT license](../LICENSE) covers this repository’s code and generated fixtures. The linked reference retains its own terms.
