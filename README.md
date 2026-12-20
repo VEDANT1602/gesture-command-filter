@@ -25,6 +25,6 @@ python run.py --output runs/local
 
 ### Offline checks
 
-The filter processes 100,000 landmark frames in short tracks with holds, releases and gaps, then checks exact command times.
+The filter processes 200,000 landmark frames in short tracks with holds, releases and gaps, then checks exact command times.
 
 Run `python -B verify_workload.py` from the repository root.

@@ -35,7 +35,7 @@ class TrackingTests(unittest.TestCase):
 
 def simulate():
     total_frames = commands = 0
-    for track in range(10_000):
+    for track in range(20_000):
         # Binary fractions eliminate timing jitter at the dwell threshold.
         mode = track % 4
         if mode == 0:
@@ -60,7 +60,7 @@ def simulate():
             raise AssertionError((track, actual, expected))
         commands += len(actual)
         total_frames += len(frames)
-    return {"cases": total_frames, "unit": "landmark frame", "tracks": 10_000,
+    return {"cases": total_frames, "unit": "landmark frame", "tracks": track + 1,
             "commands": commands}
 
 
@@ -68,4 +68,7 @@ if __name__ == "__main__":
     suite = unittest.main(exit=False)
     if not suite.result.wasSuccessful():
         raise SystemExit(1)
-    print(json.dumps(simulate(), sort_keys=True))
+    result = simulate()
+    if result["cases"] != 200_000:
+        raise AssertionError(f"Expected 200,000 checks, completed {result['cases']:,}")
+    print(json.dumps(result, sort_keys=True))
